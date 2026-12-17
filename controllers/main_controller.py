@@ -3,165 +3,239 @@ import models.crud_model as crud_model
 import models.generator_model as generator_model
 import models.search_model as search_model
 
+
 def handle_users():
     """CRUD для таблиці Users."""
     while True:
         choice = console_view.print_entity_crud_menu("Users (Користувачі)")
-        if choice == "1":
-            data = crud_model.get_all_users()
-            console_view.display_table(["ID", "ПІБ", "Податковий номер", "Email"], data)
-        elif choice == "2":
-            full_name = input("Введіть ПІБ користувача: ").strip()
-            tax_number = input("Введіть податковий номер (10 цифр): ").strip()
-            email = input("Введіть email: ").strip()
-            crud_model.add_user(full_name, tax_number, email)
-        elif choice == "3":
-            try:
-                user_id = int(input("Введіть ID користувача для оновлення email: "))
-                new_email = input("Введіть новий email: ").strip()
-                crud_model.update_user_email(user_id, new_email)
-            except ValueError:
-                print("[Помилка]: Некоректний ID.")
-        elif choice == "4":
-            try:
-                user_id = int(input("Введіть ID користувача для видалення: "))
-                crud_model.delete_user(user_id)
-            except ValueError:
-                print("[Помилка]: Некоректний ID.")
-        elif choice == "0":
-            break
+        match choice:
+            case "1":
+                data, err = crud_model.get_all_users()
+                if err:
+                    console_view.show_message(err)
+                else:
+                    console_view.display_table(["ID", "ПІБ", "Податковий номер", "Email"], data)
+            case "2":
+                full_name, tax_number, email = console_view.prompt_user_create()
+                msg = crud_model.add_user(full_name, tax_number, email)
+                console_view.show_message(msg)
+            case "3":
+                try:
+                    user_id = int(console_view.prompt_user_id("оновлення email"))
+                    new_email = console_view.prompt_new_email()
+                    msg = crud_model.update_user_email(user_id, new_email)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: Некоректний ID.")
+            case "4":
+                try:
+                    user_id = int(console_view.prompt_user_id("видалення"))
+                    msg = crud_model.delete_user(user_id)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: Некоректний ID.")
+            case "0":
+                break
+            case _:
+                console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
+
 
 def handle_document_types():
     """CRUD для таблиці DocumentType."""
     while True:
         choice = console_view.print_entity_crud_menu("DocumentType (Типи документів)")
-        if choice == "1":
-            data = crud_model.get_all_document_types()
-            console_view.display_table(["Type ID", "Назва типу", "Опис"], data)
-        elif choice == "2":
-            name = input("Введіть назву типу документа: ").strip()
-            description = input("Введіть опис: ").strip()
-            crud_model.add_document_type(name, description)
-        elif choice == "3":
-            print("[!] Редагування типів документів не передбачено. Скористайтеся видаленням або додаванням.")
-        elif choice == "4":
-            try:
-                type_id = int(input("Введіть ID типу документа для видалення: "))
-                crud_model.delete_document_type(type_id)
-            except ValueError:
-                print("[Помилка]: Некоректний ID.")
-        elif choice == "0":
-            break
+        match choice:
+            case "1":
+                data, err = crud_model.get_all_document_types()
+                if err:
+                    console_view.show_message(err)
+                else:
+                    console_view.display_table(["Type ID", "Назва типу", "Опис"], data)
+            case "2":
+                name, description = console_view.prompt_doc_type_create()
+                msg = crud_model.add_document_type(name, description)
+                console_view.show_message(msg)
+            case "3":
+                console_view.show_message(
+                    "[!] Редагування типів документів не передбачено. Скористайтеся видаленням або додаванням."
+                )
+            case "4":
+                try:
+                    type_id = int(console_view.prompt_doc_type_id_delete())
+                    msg = crud_model.delete_document_type(type_id)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: Некоректний ID.")
+            case "0":
+                break
+            case _:
+                console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
+
 
 def handle_documents():
     """CRUD для таблиці Document."""
     while True:
         choice = console_view.print_entity_crud_menu("Document (Документи)")
-        if choice == "1":
-            data = crud_model.get_all_documents()
-            console_view.display_table(["Doc ID", "Номер", "Назва", "Дата створення", "Author ID", "Type ID"], data)
-        elif choice == "2":
-            doc_number = input("Введіть номер документа: ").strip()
-            title = input("Введіть назву документа: ").strip()
-            content = input("Введіть зміст документа: ").strip()
-            try:
-                author_id = int(input("Введіть ID автора (user_id): "))
-                type_id = int(input("Введіть ID типу документа (type_id): "))
-                crud_model.add_document(doc_number, title, content, author_id, type_id)
-            except ValueError:
-                print("[Помилка]: ID автора та типу мають бути числами.")
-        elif choice == "3":
-            print("[!] Редагування документів можна реалізувати за аналогією. Наразі доступні перегляд, додавання та видалення.")
-        elif choice == "4":
-            try:
-                doc_id = int(input("Введіть ID документа для видалення: "))
-                crud_model.delete_document(doc_id)
-            except ValueError:
-                print("[Помилка]: Некоректний ID.")
-        elif choice == "0":
-            break
+        match choice:
+            case "1":
+                data, err = crud_model.get_all_documents()
+                if err:
+                    console_view.show_message(err)
+                else:
+                    console_view.display_table(
+                        ["Doc ID", "Номер", "Назва", "Дата створення", "Author ID", "Type ID"], data
+                    )
+            case "2":
+                doc_number, title, content, raw_author_id, raw_type_id = console_view.prompt_document_create()
+                try:
+                    author_id = int(raw_author_id)
+                    type_id = int(raw_type_id)
+                    msg = crud_model.add_document(doc_number, title, content, author_id, type_id)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: ID автора та типу мають бути числами.")
+            case "3":
+                console_view.show_message(
+                    "[!] Редагування документів можна реалізувати за аналогією. Наразі доступні перегляд, додавання та видалення."
+                )
+            case "4":
+                try:
+                    doc_id = int(console_view.prompt_document_id_delete())
+                    msg = crud_model.delete_document(doc_id)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: Некоректний ID.")
+            case "0":
+                break
+            case _:
+                console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
+
 
 def handle_signatures():
     """CRUD для проміжної таблиці DocumentSignature (Підписи)."""
     while True:
         choice = console_view.print_entity_crud_menu("DocumentSignature (Підписи документів)")
-        if choice == "1":
-            data = crud_model.get_all_signatures()
-            console_view.display_table(["User ID", "Doc ID", "Дата підпису", "Хеш підпису", "Статус"], data)
-        elif choice == "2":
-            try:
-                user_id = int(input("Введіть ID користувача (user_id): "))
-                doc_id = int(input("Введіть ID документа (doc_id): "))
-                signature_hash = input("Введіть хеш підпису: ").strip()
-                status = input("Введіть статус (напр., Підписано): ").strip()
-                crud_model.add_signature(user_id, doc_id, signature_hash, status)
-            except ValueError:
-                print("[Помилка]: ID мають бути цілими числами.")
-        elif choice == "3":
-            print("[!] Редагування підписів не передбачено. Доступні додавання та видалення.")
-        elif choice == "4":
-            try:
-                user_id = int(input("Введіть ID користувача: "))
-                doc_id = int(input("Введіть ID документа: "))
-                crud_model.delete_signature(user_id, doc_id)
-            except ValueError:
-                print("[Помилка]: Некоректні ID.")
-        elif choice == "0":
-            break
+        match choice:
+            case "1":
+                data, err = crud_model.get_all_signatures()
+                if err:
+                    console_view.show_message(err)
+                else:
+                    console_view.display_table(
+                        ["User ID", "Doc ID", "Дата підпису", "Хеш підпису", "Статус"], data
+                    )
+            case "2":
+                raw_user_id, raw_doc_id, signature_hash, status = console_view.prompt_signature_create()
+                try:
+                    user_id = int(raw_user_id)
+                    doc_id = int(raw_doc_id)
+                    msg = crud_model.add_signature(user_id, doc_id, signature_hash, status)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: ID мають бути цілими числами.")
+            case "3":
+                console_view.show_message(
+                    "[!] Редагування підписів не передбачено. Доступні додавання та видалення."
+                )
+            case "4":
+                raw_user_id, raw_doc_id = console_view.prompt_signature_delete()
+                try:
+                    user_id = int(raw_user_id)
+                    doc_id = int(raw_doc_id)
+                    msg = crud_model.delete_signature(user_id, doc_id)
+                    console_view.show_message(msg)
+                except ValueError:
+                    console_view.show_message("[Помилка]: Некоректні ID.")
+            case "0":
+                break
+            case _:
+                console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
 
 def handle_generation():
-    """Генерація тестових даних."""
-    print("\n--- ГЕНЕРАЦІЯ ТЕСТОВИХ ДАНИХ ---")
-    try:
-        count = int(input("Введіть кількість записів для генерації: "))
-        if count <= 0:
-            print("[!] Кількість має бути більше 0.")
-            return
-        generator_model.generate_test_data(count)
-    except ValueError:
-        print("[Помилка]: Введіть ціле число.")
+    """Генерація тестових даних для окремої таблиці або всіх одразу."""
+    targets = {
+        "1": ("users", "Users"),
+        "2": ("doc_types", "DocumentType"),
+        "3": ("documents", "Document"),
+        "4": ("signatures", "DocumentSignature"),
+        "5": ("all", "Усі таблиці"),
+    }
+
+    while True:
+        choice = console_view.print_generation_menu()
+        if choice == "0":
+            break
+
+        if choice not in targets:
+            console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
+            continue
+
+        target_key, target_label = targets[choice]
+        raw_count = console_view.prompt_generation_count(target_label)
+        try:
+            count = int(raw_count)
+            if count <= 0:
+                console_view.show_message("[!] Кількість має бути більше 0.")
+                continue
+            console_view.show_message(f"[*] Генерація ({count}) для: {target_label}...")
+            msg = generator_model.generate_for_target(target_key, count)
+            console_view.show_message(msg)
+        except ValueError:
+            console_view.show_message("[Помилка]: Введіть ціле число.")
 
 def handle_search():
     """Параметризовані пошукові запити."""
     while True:
         choice = console_view.print_search_menu()
-        if choice == "1":
-            start_date = input("Введіть початкову дату (YYYY-MM-DD): ").strip()
-            end_date = input("Введіть кінцеву дату (YYYY-MM-DD): ").strip()
-            results = search_model.search_documents_by_date_range(start_date, end_date)
-            console_view.display_table(["Doc ID", "Номер", "Назва", "Дата створення", "Автор", "Тип"], results)
-        elif choice == "2":
-            pattern = input("Введіть шаблон для пошуку в ПІБ (ILIKE): ").strip()
-            results = search_model.search_users_by_name_pattern(pattern)
-            console_view.display_table(["ID", "ПІБ", "ІПН", "Email"], results)
-        elif choice == "3":
-            try:
-                min_docs = int(input("Мінімальна кількість документів автора (HAVING): "))
-                results = search_model.search_document_stats_by_author(min_docs)
-                console_view.display_table(["User ID", "ПІБ", "ІПН", "Кількість документів"], results)
-            except ValueError:
-                print("[Помилка]: Некоректне значення кількості.")
-        elif choice == "0":
-            break
+        match choice:
+            case "1":
+                start_date, end_date = console_view.prompt_date_range()
+                results, info = search_model.search_documents_by_date_range(start_date, end_date)
+                console_view.show_message(info)
+                console_view.display_table(
+                    ["Doc ID", "Номер", "Назва", "Дата створення", "Автор", "Тип"], results
+                )
+            case "2":
+                pattern = console_view.prompt_name_pattern()
+                results, info = search_model.search_users_by_name_pattern(pattern)
+                console_view.show_message(info)
+                console_view.display_table(["ID", "ПІБ", "ІПН", "Email"], results)
+            case "3":
+                raw_min_docs = console_view.prompt_min_docs()
+                try:
+                    min_docs = int(raw_min_docs)
+                    results, info = search_model.search_document_stats_by_author(min_docs)
+                    console_view.show_message(info)
+                    console_view.display_table(
+                        ["User ID", "ПІБ", "ІПН", "Кількість документів"], results
+                    )
+                except ValueError:
+                    console_view.show_message("[Помилка]: Некоректне значення кількості.")
+            case "0":
+                break
+            case _:
+                console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
+
 
 def run_app():
     """Головний цикл роботи застосунку."""
     while True:
         choice = console_view.print_main_menu()
-        if choice == "1":
-            handle_users()
-        elif choice == "2":
-            handle_document_types()
-        elif choice == "3":
-            handle_documents()
-        elif choice == "4":
-            handle_signatures()
-        elif choice == "5":
-            handle_generation()
-        elif choice == "6":
-            handle_search()
-        elif choice == "0":
-            print("\nРоботу програми завершено. До побачення!")
-            break
-        else:
-            print("\n[!] Невірний вибір. Спробуйте ще раз.")
+        match choice:
+            case "1":
+                handle_users()
+            case "2":
+                handle_document_types()
+            case "3":
+                handle_documents()
+            case "4":
+                handle_signatures()
+            case "5":
+                handle_generation()
+            case "6":
+                handle_search()
+            case "0":
+                console_view.show_message("\nРоботу програми завершено. До побачення!")
+                break
+            case _:
+                console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
