@@ -1,23 +1,24 @@
 import psycopg
 from config import get_db_connection
 
+
 # ==========================================
 # 1. КЕРУВАННЯ КОРИСТУВАЧАМИ (Users)
 # ==========================================
 
-def get_all_users():
+def get_all_users() -> tuple[list, str | None]:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT user_id, full_name, tax_number, email FROM Users ORDER BY user_id;")
-            return cursor.fetchall()
+            return cursor.fetchall(), None
     except psycopg.Error as e:
-        print(f"[Помилка читання користувачів]: {e}")
-        return []
+        return [], f"[Помилка читання користувачів]: {e}"
     finally:
         connection.close()
 
-def add_user(full_name: str, tax_number: str, email: str):
+
+def add_user(full_name: str, tax_number: str, email: str) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
@@ -26,17 +27,18 @@ def add_user(full_name: str, tax_number: str, email: str):
                 (full_name, tax_number, email)
             )
             connection.commit()
-            print("[Успіх] Користувача успішно додано.")
+            return "[Успіх] Користувача успішно додано."
     except psycopg.errors.UniqueViolation:
         connection.rollback()
-        print("[Помилка цілісності]: Користувач із таким податковим номером або email вже існує.")
+        return "[Помилка цілісності]: Користувач із таким податковим номером або email вже існує."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка БД]: {e}")
+        return f"[Помилка БД]: {e}"
     finally:
         connection.close()
 
-def update_user_email(user_id: int, new_email: str):
+
+def update_user_email(user_id: int, new_email: str) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
@@ -45,32 +47,31 @@ def update_user_email(user_id: int, new_email: str):
                 (new_email, user_id)
             )
             if cursor.rowcount == 0:
-                print(f"[!] Користувача з ID {user_id} не знайдено.")
-            else:
-                connection.commit()
-                print("[Успіх] Email користувача оновлено.")
+                return f"[!] Користувача з ID {user_id} не знайдено."
+            connection.commit()
+            return "[Успіх] Email користувача оновлено."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка оновлення]: {e}")
+        return f"[Помилка оновлення]: {e}"
     finally:
         connection.close()
 
-def delete_user(user_id: int):
+
+def delete_user(user_id: int) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("DELETE FROM Users WHERE user_id = %s;", (user_id,))
             if cursor.rowcount == 0:
-                print(f"[!] Користувача з ID {user_id} не знайдено.")
-            else:
-                connection.commit()
-                print("[Успіх] Користувача видалено.")
+                return f"[!] Користувача з ID {user_id} не знайдено."
+            connection.commit()
+            return "[Успіх] Користувача видалено."
     except psycopg.errors.ForeignKeyViolation:
         connection.rollback()
-        print("[Помилка обмеження (RESTRICT)]: Неможливо видалити користувача, оскільки на нього існують посилання в інших таблицях (документи або підписи).")
+        return "[Помилка обмеження (RESTRICT)]: Неможливо видалити користувача, оскільки на нього існують посилання в інших таблицях (документи або підписи)."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка видалення]: {e}")
+        return f"[Помилка видалення]: {e}"
     finally:
         connection.close()
 
@@ -79,19 +80,19 @@ def delete_user(user_id: int):
 # 2. КЕРУВАННЯ ТИПАМИ ДОКУМЕНТІВ (DocumentType)
 # ==========================================
 
-def get_all_document_types():
+def get_all_document_types() -> tuple[list, str | None]:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT type_id, name, description FROM DocumentType ORDER BY type_id;")
-            return cursor.fetchall()
+            return cursor.fetchall(), None
     except psycopg.Error as e:
-        print(f"[Помилка]: {e}")
-        return []
+        return [], f"[Помилка]: {e}"
     finally:
         connection.close()
 
-def add_document_type(name: str, description: str):
+
+def add_document_type(name: str, description: str) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
@@ -100,29 +101,29 @@ def add_document_type(name: str, description: str):
                 (name, description)
             )
             connection.commit()
-            print("[Успіх] Тип документа додано.")
+            return "[Успіх] Тип документа додано."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка]: {e}")
+        return f"[Помилка]: {e}"
     finally:
         connection.close()
 
-def delete_document_type(type_id: int):
+
+def delete_document_type(type_id: int) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("DELETE FROM DocumentType WHERE type_id = %s;", (type_id,))
             if cursor.rowcount == 0:
-                print(f"[!] Тип документа з ID {type_id} не знайдено.")
-            else:
-                connection.commit()
-                print("[Успіх] Тип документа видалено.")
+                return f"[!] Тип документа з ID {type_id} не знайдено."
+            connection.commit()
+            return "[Успіх] Тип документа видалено."
     except psycopg.errors.ForeignKeyViolation:
         connection.rollback()
-        print("[Помилка обмеження (RESTRICT)]: Неможливо видалити тип документа, оскільки до нього прив'язані існуючі документи.")
+        return "[Помилка обмеження (RESTRICT)]: Неможливо видалити тип документа, оскільки до нього прив'язані існуючі документи."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка]: {e}")
+        return f"[Помилка]: {e}"
     finally:
         connection.close()
 
@@ -131,62 +132,62 @@ def delete_document_type(type_id: int):
 # 3. КЕРУВАННЯ ДОКУМЕНТАМИ (Document)
 # ==========================================
 
-def get_all_documents():
+def get_all_documents() -> tuple[list, str | None]:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT doc_id, doc_number, title, created_at, author_id, type_id 
+                SELECT doc_id, doc_number, title, created_at, author_id, type_id
                 FROM Document ORDER BY doc_id;
             """)
-            return cursor.fetchall()
+            return cursor.fetchall(), None
     except psycopg.Error as e:
-        print(f"[Помилка]: {e}")
-        return []
+        return [], f"[Помилка]: {e}"
     finally:
         connection.close()
 
-def add_document(doc_number: str, title: str, content: str, author_id: int, type_id: int):
+
+def add_document(doc_number: str, title: str, content: str, author_id: int, type_id: int) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                INSERT INTO Document (doc_number, title, content, author_id, type_id) 
+                INSERT INTO Document (doc_number, title, content, author_id, type_id)
                 VALUES (%s, %s, %s, %s, %s);
                 """,
                 (doc_number, title, content, author_id, type_id)
             )
             connection.commit()
-            print("[Успіх] Документ успішно створено.")
+            return "[Успіх] Документ успішно створено."
     except psycopg.errors.ForeignKeyViolation:
         connection.rollback()
-        print("[Помилка зв'язку]: Вказаний author_id або type_id не існує в базі даних.")
+        return "[Помилка зв'язку]: Вказаний author_id або type_id не існує в базі даних."
     except psycopg.errors.UniqueViolation:
         connection.rollback()
-        print("[Помилка цілісності]: Документ із таким номером вже існує.")
+        return "[Помилка цілісності]: Документ із таким номером вже існує."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка БД]: {e}")
+        return f"[Помилка БД]: {e}"
     finally:
         connection.close()
 
-def delete_document(doc_id: int):
+
+def delete_document(doc_id: int) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("DELETE FROM Document WHERE doc_id = %s;", (doc_id,))
             if cursor.rowcount == 0:
-                print(f"[!] Документ з ID {doc_id} не знайдено.")
-            else:
-                connection.commit()
-                print("[Успіх] Документ видалено.")
+                return f"[!] Документ з ID {doc_id} не знайдено."
+            connection.commit()
+            return "[Успіх] Документ видалено."
     except psycopg.errors.ForeignKeyViolation:
         connection.rollback()
-        print("[Помилка обмеження (RESTRICT)]: Неможливо видалити документ, оскільки на нього існують посилання (підписи у проміжній таблиці).")
+        return "[Помилка обмеження (RESTRICT)]: Неможливо видалити документ, оскільки на нього існують посилання (підписи у проміжній таблиці)."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка]: {e}")
+        return f"[Помилка]: {e}"
     finally:
         connection.close()
 
@@ -195,47 +196,48 @@ def delete_document(doc_id: int):
 # 4. КЕРУВАННЯ ПІДПИСАМИ (DocumentSignature)
 # ==========================================
 
-def get_all_signatures():
+def get_all_signatures() -> tuple[list, str | None]:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT user_id, doc_id, signed_at, signature_hash, status 
+                SELECT user_id, doc_id, signed_at, signature_hash, status
                 FROM DocumentSignature;
             """)
-            return cursor.fetchall()
+            return cursor.fetchall(), None
     except psycopg.Error as e:
-        print(f"[Помилка]: {e}")
-        return []
+        return [], f"[Помилка]: {e}"
     finally:
         connection.close()
 
-def add_signature(user_id: int, doc_id: int, signature_hash: str, status: str):
+
+def add_signature(user_id: int, doc_id: int, signature_hash: str, status: str) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                INSERT INTO DocumentSignature (user_id, doc_id, signature_hash, status) 
+                INSERT INTO DocumentSignature (user_id, doc_id, signature_hash, status)
                 VALUES (%s, %s, %s, %s);
                 """,
                 (user_id, doc_id, signature_hash, status)
             )
             connection.commit()
-            print("[Успіх] Підпис успішно додано.")
+            return "[Успіх] Підпис успішно додано."
     except psycopg.errors.ForeignKeyViolation:
         connection.rollback()
-        print("[Помилка зв'язку]: Вказаний користувач (user_id) або документ (doc_id) не існує.")
+        return "[Помилка зв'язку]: Вказаний користувач (user_id) або документ (doc_id) не існує."
     except psycopg.errors.UniqueViolation:
         connection.rollback()
-        print("[Помилка цілісності]: Цей користувач вже підписав цей документ.")
+        return "[Помилка цілісності]: Цей користувач вже підписав цей документ."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка БД]: {e}")
+        return f"[Помилка БД]: {e}"
     finally:
         connection.close()
 
-def delete_signature(user_id: int, doc_id: int):
+
+def delete_signature(user_id: int, doc_id: int) -> str:
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
@@ -244,12 +246,11 @@ def delete_signature(user_id: int, doc_id: int):
                 (user_id, doc_id)
             )
             if cursor.rowcount == 0:
-                print(f"[!] Підпис для вказаного користувача та документа не знайдено.")
-            else:
-                connection.commit()
-                print("[Успіх] Підпис видалено.")
+                return "[!] Підпис для вказаного користувача та документа не знайдено."
+            connection.commit()
+            return "[Успіх] Підпис видалено."
     except psycopg.Error as e:
         connection.rollback()
-        print(f"[Помилка]: {e}")
+        return f"[Помилка]: {e}"
     finally:
         connection.close()
