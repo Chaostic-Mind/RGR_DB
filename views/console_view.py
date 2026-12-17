@@ -28,13 +28,15 @@ def print_entity_crud_menu(entity_name: str) -> str:
     return input("Оберіть операцію (0-4): ").strip()
 
 def print_search_menu() -> str:
-    """Меню пошукових запитів."""
-    print("\n--- ПАРАМЕТРИЗОВАНІ ПОШУКОВІ ЗАПИТИ ---")
-    print("1. Пошук документів за діапазоном дат (BETWEEN)")
-    print("2. Пошук користувачів за шаблоном імені (ILIKE)")
-    print("3. Пошук документів та агрегування (GROUP BY / HAVING)")
+    """Меню вибору таблиці для пошуку."""
+    print("\n--- ПОШУК ПО ТАБЛИЦЯХ ---")
+    print("1. Users (ПІБ, ІПН або email)")
+    print("2. DocumentType (назва або опис)")
+    print("3. Document (номер, назва, зміст + опціонально дати)")
+    print("4. DocumentSignature (статус або хеш підпису)")
+    print("5. Статистика документів за автором (GROUP BY / HAVING)")
     print("0. Назад до головного меню")
-    return input("Оберіть пошуковий запит (0-3): ").strip()
+    return input("Оберіть таблицю/запит (0-5): ").strip()
 
 def print_generation_menu() -> str:
     """Меню вибору таблиці для генерації тестових даних."""
@@ -112,8 +114,16 @@ def prompt_name_pattern() -> str:
 def prompt_min_docs() -> str:
     return input("Мінімальна кількість документів автора (HAVING): ").strip()
 
-def prompt_generation_count() -> str:
-    return input("Введіть кількість записів для генерації: ").strip()
+def prompt_doc_type_filter() -> str:
+    return input("Введіть ID типу документа для фільтрації (або Enter для всіх): ").strip()
+
+def prompt_search_pattern(target_label: str) -> str:
+    return input(f"Введіть текст для пошуку в [{target_label}] (Enter — показати перші 50): ").strip()
+
+def prompt_optional_date_range() -> tuple[str | None, str | None]:
+    start_date = input("Початкова дата (YYYY-MM-DD, або Enter щоб пропустити): ").strip() or None
+    end_date = input("Кінцева дата (YYYY-MM-DD, або Enter щоб пропустити): ").strip() or None
+    return start_date, end_date
 
 def display_table(headers, rows, max_col_width=30):
     """

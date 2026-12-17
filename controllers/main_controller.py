@@ -184,23 +184,36 @@ def handle_generation():
             console_view.show_message("[Помилка]: Введіть ціле число.")
 
 def handle_search():
-    """Параметризовані пошукові запити."""
+    """Пошук у вибраній таблиці."""
     while True:
         choice = console_view.print_search_menu()
         match choice:
             case "1":
-                start_date, end_date = console_view.prompt_date_range()
-                results, info = search_model.search_documents_by_date_range(start_date, end_date)
+                pattern = console_view.prompt_search_pattern("Users")
+                results, info = search_model.search_users(pattern)
+                console_view.show_message(info)
+                console_view.display_table(["ID", "ПІБ", "ІПН", "Email"], results)
+            case "2":
+                pattern = console_view.prompt_search_pattern("DocumentType")
+                results, info = search_model.search_document_types(pattern)
+                console_view.show_message(info)
+                console_view.display_table(["Type ID", "Назва типу", "Опис"], results)
+            case "3":
+                pattern = console_view.prompt_search_pattern("Document")
+                start_date, end_date = console_view.prompt_optional_date_range()
+                results, info = search_model.search_documents(pattern, start_date, end_date)
                 console_view.show_message(info)
                 console_view.display_table(
                     ["Doc ID", "Номер", "Назва", "Дата створення", "Автор", "Тип"], results
                 )
-            case "2":
-                pattern = console_view.prompt_name_pattern()
-                results, info = search_model.search_users_by_name_pattern(pattern)
+            case "4":
+                pattern = console_view.prompt_search_pattern("DocumentSignature")
+                results, info = search_model.search_signatures(pattern)
                 console_view.show_message(info)
-                console_view.display_table(["ID", "ПІБ", "ІПН", "Email"], results)
-            case "3":
+                console_view.display_table(
+                    ["User ID", "Doc ID", "Дата підпису", "Хеш підпису", "Статус"], results
+                )
+            case "5":
                 raw_min_docs = console_view.prompt_min_docs()
                 try:
                     min_docs = int(raw_min_docs)
@@ -215,7 +228,6 @@ def handle_search():
                 break
             case _:
                 console_view.show_message("\n[!] Невірний вибір. Спробуйте ще раз.")
-
 
 def run_app():
     """Головний цикл роботи застосунку."""

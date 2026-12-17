@@ -39,7 +39,7 @@ def generate_document_types(record_count: int) -> int:
             query = """
             INSERT INTO DocumentType (name, description)
             SELECT
-                (ARRAY['Наказ', 'Договір', 'Акт', 'Регламент', 'Звіт', 'Довідка'])[1 + (i % 6)]
+                (ARRAY['Наказ', 'Договір', 'Акт', 'Регламент', 'Звіт', 'Довідка'])[1 + (i %% 6)]
                 || ' #' || i AS name,
                 'Згенерований опис для типу документа #' || i AS description
             FROM generate_series(1, %s) AS i
@@ -90,12 +90,22 @@ def generate_signatures(record_count: int) -> int:
             query = """
             INSERT INTO DocumentSignature (user_id, doc_id, signed_at, signature_hash, status)
             SELECT
-                (SELECT user_id FROM Users ORDER BY random() LIMIT 1) AS user_id,
-                (SELECT doc_id FROM Document ORDER BY random() LIMIT 1) AS doc_id,
+                pairs.user_id,
+                pairs.doc_id,
                 NOW() - (random() * INTERVAL '365 days') AS signed_at,
-                'sig_' || md5(i::text || '-' || random()::text) AS signature_hash,
+                'sig_' || md5(pairs.user_id::text || '-' || pairs.doc_id::text || '-' || random()::text) AS signature_hash,
                 CASE WHEN random() < 0.7 THEN 'Підписано' ELSE 'Очікує' END AS status
-            FROM generate_series(1, %s) AS i
+            FROM (
+                SELECT u.user_id, d.doc_id
+                FROM Users u
+                CROSS JOIN Document d
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM DocumentSignature ds
+                    WHERE ds.user_id = u.user_id AND ds.doc_id = d.doc_id
+                )
+                ORDER BY random()
+                LIMIT %s
+            ) AS pairs
             ON CONFLICT (user_id, doc_id) DO NOTHING;
             """
             cursor.execute(query, (record_count,))
