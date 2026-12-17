@@ -1,8 +1,11 @@
 from views import console_view
-import models.crud_model as crud_model
-import models.generator_model as generator_model
-import models.search_model as search_model
+#import models.crud_model as crud_model
+#import models.generator_model as generator_model
+#import models.search_model as search_model
 
+import models.crud_orm_model as crud_model
+import models.generator_model as generator_model
+import models.search_orm_model as search_model
 
 def handle_users():
     """CRUD для таблиці Users."""
